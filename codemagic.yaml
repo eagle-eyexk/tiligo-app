@@ -18,6 +18,13 @@ workflows:
         - pattern: main
 
     scripts:
+      - name: Install signing profile
+        script: |
+          set -e
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          cp signing/*.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/ 2>/dev/null || true
+          ls ~/Library/MobileDevice/Provisioning\ Profiles/
+
       - name: Install dependencies
         script: |
           set -e
