@@ -1,6 +1,9 @@
 {
   "appId": "com.tiligo.app",
-  "appName": "Tiligo",
+  "appName": "TiliGo",
   "webDir": "dist",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "ios": {
+    "scheme": "TiliGo"
+  }
 }
