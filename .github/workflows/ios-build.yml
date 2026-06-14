@@ -3,6 +3,7 @@ name: iOS Build
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -20,16 +21,13 @@ jobs:
           npm ci
           npm install @capacitor/core@^7.0.0 @capacitor/cli@^7.0.0 @capacitor/app@^7.0.0 @capacitor/ios@^7.0.0 @capacitor/haptics@^7.0.0 @capacitor/keyboard@^7.0.0 @capacitor/status-bar@^7.0.0 --save
           
-      - name: Build and sync
+      - name: Build web
+        run: npm run build
+        
+      - name: Sync Capacitor
         run: |
-          npm run build
           if [ ! -d "ios" ]; then npx cap add ios; fi
           npx cap sync ios
-          
-      - name: Setup Apple authentication
-        run: |
-          mkdir -p ~/private_keys
-          echo "${{ secrets.APP_STORE_CONNECT_API_KEY }}" > ~/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_KEY_ID }}.p8
           
       - name: Pod install
         run: cd ios/App && pod install --repo-update
@@ -38,6 +36,11 @@ jobs:
         run: |
           BUILD=$(( $(date +%s) - 1700000000 ))
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" ios/App/App/Info.plist
+          
+      - name: Setup Apple auth
+        run: |
+          mkdir -p ~/private_keys
+          echo "${{ secrets.APP_STORE_CONNECT_API_KEY }}" > ~/private_keys/AuthKey_${{ secrets.APP_STORE_CONNECT_KEY_ID }}.p8
           
       - name: Archive
         run: |
